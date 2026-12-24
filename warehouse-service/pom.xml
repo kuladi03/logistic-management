@@ -36,6 +36,8 @@
 	</dependencyManagement>
 	<dependencies>
 		<dependency><groupId>org.springframework.cloud</groupId><artifactId>spring-cloud-starter-config</artifactId></dependency>
+		<dependency><groupId>org.springframework.retry</groupId><artifactId>spring-retry</artifactId></dependency>
+		<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-aspectj</artifactId><version>4.1.2</version></dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-mongodb</artifactId>

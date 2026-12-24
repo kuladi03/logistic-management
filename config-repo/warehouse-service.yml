@@ -1,9 +1,13 @@
 server:
-  port: ${WAREHOUSE_SERVICE_PORT:8083}
+  port: ${PORT:${WAREHOUSE_SERVICE_PORT:8083}}
 
 spring:
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    properties:
+      security.protocol: SASL_SSL
+      sasl.mechanism: PLAIN
+      sasl.jaas.config: 'org.apache.kafka.common.security.plain.PlainLoginModule required username="${KAFKA_SASL_USERNAME}" password="${KAFKA_SASL_PASSWORD}";'
     consumer:
       group-id: warehouse-service-group
       auto-offset-reset: earliest

@@ -2,4 +2,15 @@ spring:
   application:
     name: warehouse-service
   config:
-    import: ${CONFIG_SERVER_IMPORT:optional:configserver:http://localhost:8888}
+    import: ${CONFIG_SERVER_IMPORT:configserver:http://localhost:8888}
+  cloud:
+    config:
+      username: ${CONFIG_SERVER_USERNAME}
+      password: ${CONFIG_SERVER_PASSWORD}
+      fail-fast: true
+      retry:
+        enabled: true
+        max-attempts: 12
+        initial-interval: 1000
+        max-interval: 10000
+        multiplier: 1.5

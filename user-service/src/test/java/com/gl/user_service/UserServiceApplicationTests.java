@@ -4,7 +4,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest(properties = {
-        "spring.config.import=optional:configserver:http://localhost:8888",
+        "CONFIG_SERVER_IMPORT=",
+        "spring.cloud.config.fail-fast=false",
+        "spring.cloud.config.retry.enabled=false",
         "spring.mongodb.uri=mongodb://localhost:27017/shipflow_test",
         "jwt.secret=local-test-secret-012345678901234567890123456789",
         "jwt.expiration-ms=3600000",
