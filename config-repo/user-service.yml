@@ -22,7 +22,7 @@ jwt:
 
 management:
   health:
-    mongo:
+    mongodb:
       enabled: false
     kafka:
       enabled: false
