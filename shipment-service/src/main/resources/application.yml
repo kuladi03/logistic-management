@@ -16,4 +16,4 @@ spring:
         multiplier: 1.5
 
 server:
-  port: ${PORT:8080}
+  port: 10000
