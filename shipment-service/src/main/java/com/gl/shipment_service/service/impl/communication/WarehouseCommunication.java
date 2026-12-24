@@ -16,21 +16,24 @@ import org.springframework.web.client.RestTemplate;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
+import org.springframework.beans.factory.annotation.Value;
 
 @Component
 public class WarehouseCommunication {
     private final RestTemplate restTemplate;
     private final HttpServletRequest httpServletRequest;
-    private final String BASE_URL = "http://localhost:8083/warehouses/";
+    private final String baseUrl;
 
-    public WarehouseCommunication(RestTemplate restTemplate, HttpServletRequest httpServletRequest){
+    public WarehouseCommunication(RestTemplate restTemplate, HttpServletRequest httpServletRequest,
+                                  @Value("${warehouse.service.url:http://localhost:8083}") String baseUrl){
         this.restTemplate=restTemplate;
         this.httpServletRequest=httpServletRequest;
+        this.baseUrl = baseUrl.replaceAll("/$", "") + "/warehouses/";
     }
 
     public ResponseEntity<WarehouseDTO> getWarehouseDetails(UUID id){
         return executeCall(id, () -> restTemplate.exchange(
-                BASE_URL+"{id}",
+                baseUrl+"{id}",
                 HttpMethod.GET,
                 createRequestEntity(),
                 WarehouseDTO.class,
@@ -41,7 +44,7 @@ public class WarehouseCommunication {
     public Boolean isWarehouseAvailable(UUID id, double weight) {
 
         return executeCall(id, () -> restTemplate.exchange(
-                BASE_URL + "{id}/availability?weight={weight}",
+                baseUrl + "{id}/availability?weight={weight}",
                 HttpMethod.GET,
                 createRequestEntity(),
                 Boolean.class,
@@ -53,7 +56,7 @@ public class WarehouseCommunication {
     public void reserveCapacity(UUID id, double weight){
         executeCall(id, () -> {
             restTemplate.exchange(
-                    BASE_URL + "{id}/reserve?weight={weight}",
+                    baseUrl + "{id}/reserve?weight={weight}",
                     HttpMethod.PUT,
                     createRequestEntity(),
                     Void.class,
@@ -67,7 +70,7 @@ public class WarehouseCommunication {
     public void decreaseCapacity(UUID id, double weight){
         executeCall(id, () -> {
             restTemplate.exchange(
-                    BASE_URL+"{id}/decrease?weight={weight}",
+                    baseUrl+"{id}/decrease?weight={weight}",
                     HttpMethod.DELETE,
                     createRequestEntity(),
                     Void.class,
@@ -80,7 +83,7 @@ public class WarehouseCommunication {
 
     public List<WarehouseDTO> getWarehouseByManager(UUID managerId){
         return executeCall(managerId , () -> restTemplate.exchange(
-                BASE_URL+"manager/{managerId}",
+                baseUrl+"manager/{managerId}",
                 HttpMethod.GET,
                 createRequestEntity(),
                 new ParameterizedTypeReference<List<WarehouseDTO>>() {},

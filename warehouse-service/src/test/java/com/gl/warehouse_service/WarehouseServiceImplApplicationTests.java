@@ -3,7 +3,14 @@ package com.gl.warehouse_service;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+        "spring.config.import=optional:configserver:http://localhost:8888",
+        "spring.mongodb.uri=mongodb://localhost:27017/shipflow_test",
+        "jwt.secret=local-test-secret-012345678901234567890123456789",
+        "jwt.expiration-ms=3600000",
+        "spring.kafka.bootstrap-servers=localhost:9092",
+        "spring.kafka.consumer.group-id=shipflow-test"
+})
 class WarehouseServiceImplApplicationTests {
 
 	@Test

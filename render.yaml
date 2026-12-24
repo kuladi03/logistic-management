@@ -1,4 +1,67 @@
 services:
+  - type: pserv
+    name: logistics-config
+    runtime: docker
+    dockerContext: .
+    dockerfilePath: ./config-server/Dockerfile
+    healthCheckPath: /user-service/default
+
+  - type: web
+    name: logistics-user
+    runtime: docker
+    dockerContext: .
+    dockerfilePath: ./user-service/Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: CONFIG_SERVER_IMPORT
+        value: configserver:http://logistics-config:8888
+
+  - type: web
+    name: logistics-warehouse
+    runtime: docker
+    dockerContext: .
+    dockerfilePath: ./warehouse-service/Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: CONFIG_SERVER_IMPORT
+        value: configserver:http://logistics-config:8888
+
+  - type: web
+    name: logistics-shipment
+    runtime: docker
+    dockerContext: .
+    dockerfilePath: ./shipment-service/Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: CONFIG_SERVER_IMPORT
+        value: configserver:http://logistics-config:8888
+      - key: WAREHOUSE_SERVICE_URL
+        value: http://logistics-warehouse:8083
+
   - type: web
     name: logistics-frontend
     runtime: static
@@ -16,36 +79,3 @@ services:
       - type: rewrite
         source: /*
         destination: /index.html
-
-  - type: pserv
-    name: logistics-config
-    runtime: docker
-    dockerfilePath: ./config-server/Dockerfile
-
-  - type: web
-    name: logistics-user
-    runtime: docker
-    dockerfilePath: ./user-service/Dockerfile
-    envVars: &backendEnv
-      - key: FRONTEND_ORIGIN
-        sync: false
-      - key: JWT_SECRET
-        sync: false
-      - key: KAFKA_BOOTSTRAP_SERVERS
-        sync: false
-      - key: MONGODB_URI
-        sync: false
-      - key: CONFIG_SERVER_IMPORT
-        value: configserver:http://logistics-config:8888
-
-  - type: web
-    name: logistics-shipment
-    runtime: docker
-    dockerfilePath: ./shipment-service/Dockerfile
-    envVars: *backendEnv
-
-  - type: web
-    name: logistics-warehouse
-    runtime: docker
-    dockerfilePath: ./warehouse-service/Dockerfile
-    envVars: *backendEnv

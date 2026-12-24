@@ -7,6 +7,7 @@ import com.gl.shipment_service.entity.Shipment;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.UUID;
 
@@ -15,12 +16,16 @@ public class APIService {
 
     private final RestTemplate restTemplate;
 
-    APIService(RestTemplate restTemplate){
+    private final String baseUrl;
+
+    APIService(RestTemplate restTemplate, @Value("${warehouse.service.url:http://localhost:8083}") String baseUrl){
         this.restTemplate=restTemplate;
+        this.baseUrl=baseUrl.replaceAll("/$", "") + "/warehouses";
+        this.BASE_URL=this.baseUrl;
     }
 //    get using the rest template
 
-    private final String BASE_URL = "http://localhost:8083/warehouses";
+    private final String BASE_URL;
 
 //    1.Get Object Directly
 

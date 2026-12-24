@@ -2,4 +2,4 @@ spring:
   application:
     name: warehouse-service
   config:
-    import: ${CONFIG_SERVER_IMPORT:configserver:http://localhost:8888}
+    import: ${CONFIG_SERVER_IMPORT:optional:configserver:http://localhost:8888}

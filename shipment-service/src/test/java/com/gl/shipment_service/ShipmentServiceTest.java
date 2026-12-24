@@ -15,6 +15,8 @@ import com.gl.shipment_service.exception.WarehouseNotAvailable;
 import com.gl.shipment_service.mapper.Mapper;
 import com.gl.shipment_service.repository.ShipmentRepository;
 import com.gl.shipment_service.security.ShipmentAuthorizationService;
+import com.gl.shipment_service.kafka.producer.ShipmentEventProducer;
+import org.mockito.Answers;
 import com.gl.shipment_service.service.impl.ShipmentServiceImpl;
 import com.gl.shipment_service.service.impl.communication.WarehouseCommunication;
 import org.junit.jupiter.api.Test;
@@ -43,6 +45,8 @@ import static org.mockito.Mockito.*;
 public class ShipmentServiceTest {
     @Mock
     private ShipmentRepository shipmentRepository;
+    @Mock(answer = Answers.RETURNS_DEEP_STUBS)
+    private ShipmentEventProducer shipmentEventProducer;
     @InjectMocks
     private ShipmentServiceImpl shipmentService;
     @Mock

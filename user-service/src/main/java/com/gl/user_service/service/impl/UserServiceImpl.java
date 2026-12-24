@@ -208,7 +208,11 @@ public class UserServiceImpl implements UserService {
         );
 
         // Kafka delivery is asynchronous; a failed publish is logged for operational follow-up.
-        userEventProducer.publishUserCreated(event).whenComplete((result, exception) -> {
+        var publish = userEventProducer.publishUserCreated(event);
+        if (publish == null) {
+            return;
+        }
+        publish.whenComplete((result, exception) -> {
             if (exception != null) {
                 org.slf4j.LoggerFactory.getLogger(UserServiceImpl.class)
                         .error("Failed to publish {} event for userId: {}", eventType, user.getId(), exception);

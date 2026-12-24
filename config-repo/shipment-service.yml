@@ -21,5 +21,19 @@ spring:
     representation:
       uuid: standard
 
+warehouse:
+  service:
+    url: ${WAREHOUSE_SERVICE_URL:http://localhost:8083}
+
 jwt:
   secret: ${JWT_SECRET}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true

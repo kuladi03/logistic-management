@@ -1,6 +1,12 @@
 import type { Role, Shipment, ShipmentStatus, User, Warehouse } from './types'
 
 const tokenKey = 'northstar-token'
+const userApi = (import.meta.env.VITE_USER_API_URL || '').replace(/\/$/, '')
+const warehouseApi = (import.meta.env.VITE_WAREHOUSE_API_URL || '').replace(/\/$/, '')
+const shipmentApi = (import.meta.env.VITE_SHIPMENT_API_URL || '').replace(/\/$/, '')
+const usersUrl = (path: string) => userApi ? `${userApi}/users${path}` : `/api/users${path}`
+const warehousesUrl = (path: string) => warehouseApi ? `${warehouseApi}/warehouses${path}` : `/api/warehouses${path}`
+const shipmentsUrl = (path: string) => shipmentApi ? `${shipmentApi}/shipments${path}` : `/api/shipments${path}`
 export const servicePageSize = 10
 export const savedToken = () => localStorage.getItem(tokenKey)
 export function saveToken(token: string) { localStorage.setItem(tokenKey, token) }
@@ -43,47 +49,47 @@ async function readAllPages<T>(loadPage: (page: number, size: number) => Promise
 }
 
 export async function login(email: string, password: string): Promise<{ token: string; user: User }> {
-  return request('/api/users/login', json('POST', { email, password }))
+  return request(usersUrl('/login'), json('POST', { email, password }))
 }
 export async function register(data: { fullName: string; email: string; phone: string; password: string }): Promise<User> {
-  return request('/api/users/register', json('POST', { ...data, role: 'CUSTOMER' }))
+  return request(usersUrl('/register'), json('POST', { ...data, role: 'CUSTOMER' }))
 }
 export const usersApi = {
-  page: (page = 0, size = servicePageSize, filters: ListQuery = {}) => request<PageResponse<User>>(pageUrl('/api/users', page, size, filters)),
-  all: (filters: ListQuery = {}) => readAllPages((page, size) => usersApi.page(page, size, filters)), get: (id: string) => request<User>(`/api/users/${id}`),
-  create: (data: Partial<User> & { password: string }) => request<User>('/api/users/', json('POST', data)),
-  update: (id: string, data: Partial<User> & { password?: string }) => request<User>(`/api/users/${id}`, json('PATCH', data)),
-  remove: (id: string) => request<void>(`/api/users/${id}`, json('DELETE')),
-  permanentRemove: (id: string) => request<void>(`/api/users/permanent/${id}`, json('DELETE')),
+  page: (page = 0, size = servicePageSize, filters: ListQuery = {}) => request<PageResponse<User>>(pageUrl(usersUrl(''), page, size, filters)),
+  all: (filters: ListQuery = {}) => readAllPages((page, size) => usersApi.page(page, size, filters)), get: (id: string) => request<User>(usersUrl(`/${id}`)),
+  create: (data: Partial<User> & { password: string }) => request<User>(usersUrl('/'), json('POST', data)),
+  update: (id: string, data: Partial<User> & { password?: string }) => request<User>(usersUrl(`/${id}`), json('PATCH', data)),
+  remove: (id: string) => request<void>(usersUrl(`/${id}`), json('DELETE')),
+  permanentRemove: (id: string) => request<void>(usersUrl(`/permanent/${id}`), json('DELETE')),
 }
 export const warehousesApi = {
-  page: (page = 0, size = servicePageSize, filters: ListQuery = {}) => request<PageResponse<Warehouse>>(pageUrl('/api/warehouses', page, size, filters)),
-  all: (filters: ListQuery = {}) => readAllPages((page, size) => warehousesApi.page(page, size, filters)), get: (id: string) => request<Warehouse>(`/api/warehouses/${id}`),
-  byManager: (id: string) => request<Warehouse[]>(`/api/warehouses/manager/${id}`),
-  create: (data: unknown) => request<Warehouse>('/api/warehouses/', json('POST', data)),
-  update: (id: string, data: unknown) => request<Warehouse>(`/api/warehouses/${id}`, json('PATCH', data)),
-  remove: (id: string) => request<void>(`/api/warehouses/${id}`, json('DELETE')),
-  permanentRemove: (id: string) => request<void>(`/api/warehouses/permanent/${id}`, json('DELETE')),
-  availability: (id: string, weight: number) => request<boolean>(`/api/warehouses/${id}/availability?weight=${weight}`),
-  reserve: (id: string, weight: number) => request<Warehouse>(`/api/warehouses/${id}/reserve?weight=${weight}`, json('PUT')),
-  decrease: (id: string, weight: number) => request<void>(`/api/warehouses/${id}/decrease?weight=${weight}`, json('DELETE')),
+  page: (page = 0, size = servicePageSize, filters: ListQuery = {}) => request<PageResponse<Warehouse>>(pageUrl(warehousesUrl(''), page, size, filters)),
+  all: (filters: ListQuery = {}) => readAllPages((page, size) => warehousesApi.page(page, size, filters)), get: (id: string) => request<Warehouse>(warehousesUrl(`/${id}`)),
+  byManager: (id: string) => request<Warehouse[]>(warehousesUrl(`/manager/${id}`)),
+  create: (data: unknown) => request<Warehouse>(warehousesUrl('/'), json('POST', data)),
+  update: (id: string, data: unknown) => request<Warehouse>(warehousesUrl(`/${id}`), json('PATCH', data)),
+  remove: (id: string) => request<void>(warehousesUrl(`/${id}`), json('DELETE')),
+  permanentRemove: (id: string) => request<void>(warehousesUrl(`/permanent/${id}`), json('DELETE')),
+  availability: (id: string, weight: number) => request<boolean>(warehousesUrl(`/${id}/availability?weight=${weight}`)),
+  reserve: (id: string, weight: number) => request<Warehouse>(warehousesUrl(`/${id}/reserve?weight=${weight}`), json('PUT')),
+  decrease: (id: string, weight: number) => request<void>(warehousesUrl(`/${id}/decrease?weight=${weight}`), json('DELETE')),
 }
 export const shipmentsApi = {
   importCsv: (file: File) => {
     const body = new FormData()
     body.append('file', file)
-    return request<CsvImportResult>('/api/shipments/import/csv', { method: 'POST', body })
+    return request<CsvImportResult>(shipmentsUrl('/import/csv'), { method: 'POST', body })
   },
-  page: (page = 0, size = servicePageSize, filters: ListQuery = {}) => request<PageResponse<Shipment>>(pageUrl('/api/shipments', page, size, filters)),
-  all: (filters: ListQuery = {}) => readAllPages((page, size) => shipmentsApi.page(page, size, filters)), get: (id: string) => request<Shipment>(`/api/shipments/${id}`),
-  create: (data: unknown) => request<Shipment>('/api/shipments/', json('POST', data)),
-  update: (id: string, data: unknown) => request<Shipment>(`/api/shipments/${id}`, json('PATCH', data)),
-  updateStatus: (id: string, status: ShipmentStatus) => request<Shipment>(`/api/shipments/${id}/status`, json('PATCH', { status })),
-  remove: (id: string) => request<void>(`/api/shipments/${id}`, json('DELETE')),
-  permanentRemove: (id: string) => request<void>(`/api/shipments/permanent/${id}`, json('DELETE')),
-  warehouse: (id: string) => request<Warehouse>(`/api/shipments/getWarehouse/${id}`),
-  summary: () => request<ShipmentSummary>('/api/shipments/dashboard-summary'),
+  page: (page = 0, size = servicePageSize, filters: ListQuery = {}) => request<PageResponse<Shipment>>(pageUrl(shipmentsUrl(''), page, size, filters)),
+  all: (filters: ListQuery = {}) => readAllPages((page, size) => shipmentsApi.page(page, size, filters)), get: (id: string) => request<Shipment>(shipmentsUrl(`/${id}`)),
+  create: (data: unknown) => request<Shipment>(shipmentsUrl('/'), json('POST', data)),
+  update: (id: string, data: unknown) => request<Shipment>(shipmentsUrl(`/${id}`), json('PATCH', data)),
+  updateStatus: (id: string, status: ShipmentStatus) => request<Shipment>(shipmentsUrl(`/${id}/status`), json('PATCH', { status })),
+  remove: (id: string) => request<void>(shipmentsUrl(`/${id}`), json('DELETE')),
+  permanentRemove: (id: string) => request<void>(shipmentsUrl(`/permanent/${id}`), json('DELETE')),
+  warehouse: (id: string) => request<Warehouse>(shipmentsUrl(`/getWarehouse/${id}`)),
+  summary: () => request<ShipmentSummary>(shipmentsUrl('/dashboard-summary')),
 }
-export const warehouseUtilizationApi = () => request<WarehouseUtilization>('/api/warehouses/utilization')
+export const warehouseUtilizationApi = () => request<WarehouseUtilization>(warehousesUrl('/utilization'))
 
 export function roleName(role?: Role) { return role === 'WAREHOUSE_PARTNER' ? 'WAREHOUSE PARTNER' : role || 'UNKNOWN' }

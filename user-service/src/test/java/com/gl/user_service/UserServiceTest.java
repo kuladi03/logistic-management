@@ -12,6 +12,8 @@ import com.gl.user_service.exception.IncorrectPassword;
 import com.gl.user_service.exception.UserDoesNotExists;
 import com.gl.user_service.exception.UserNotFound;
 import com.gl.user_service.mapper.Mapper;
+import com.gl.user_service.kafka.producer.UserEventProducer;
+import org.mockito.Answers;
 import com.gl.user_service.repository.UserRepository;
 import com.gl.user_service.security.JwtService;
 import com.gl.user_service.service.impl.UserServiceImpl;
@@ -45,6 +47,8 @@ public class UserServiceTest {
     private PasswordEncoder passwordEncoder;
     @Mock
     private JwtService jwtService;
+    @Mock(answer = Answers.RETURNS_DEEP_STUBS)
+    private UserEventProducer userEventProducer;
     @Test
     void checkUser() {
 
@@ -52,6 +56,7 @@ public class UserServiceTest {
         UUID id = UUID.randomUUID();
 
         User user = new User();
+        user.setRole(Role.CUSTOMER);
         user.setDeleted(false);
         user.setActive(true);
 
@@ -75,6 +80,7 @@ public class UserServiceTest {
         UUID id = UUID.randomUUID();
 
         User user = new User();
+        user.setRole(Role.CUSTOMER);
         user.setDeleted(false);
         user.setActive(true);
 
@@ -108,6 +114,7 @@ public class UserServiceTest {
         userUpdateDTO.setPhone("1234567890");
 
         User user = new User();
+        user.setRole(Role.CUSTOMER);
         user.setId(id);
         user.setFullName("Aditya");
         user.setEmail("qazmlp123@gmail.com");
@@ -153,6 +160,7 @@ public class UserServiceTest {
 //        Prepare the expected data
 
         User user = new User();
+        user.setRole(Role.CUSTOMER);
         user.setDeleted(false);
         user.setActive(true);
 
@@ -188,6 +196,7 @@ public class UserServiceTest {
 //          Prepare the expected data
 
         User user = new User();
+        user.setRole(Role.CUSTOMER);
 
 //          tell what to return
 
