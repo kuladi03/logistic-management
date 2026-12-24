@@ -1,9 +1,17 @@
 services:
-  - type: pserv
+  - type: web
     name: logistics-config
     runtime: docker
+    plan: free
+    region: oregon
     dockerContext: .
     dockerfilePath: ./config-server/Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: CONFIG_SERVER_USERNAME
+        sync: false
+      - key: CONFIG_SERVER_PASSWORD
+        sync: false
 
   - type: web
     name: logistics-user
