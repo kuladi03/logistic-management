@@ -18,7 +18,7 @@ async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
   const token = savedToken()
   if (token) headers.set('Authorization', `Bearer ${token}`)
   const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 15_000)
+  const timeout = setTimeout(() => controller.abort(), 90_000)
   let response: Response
   try {
     response = await fetch(url, { ...init, headers, signal: controller.signal })
