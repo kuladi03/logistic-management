@@ -30,6 +30,11 @@ jwt:
   secret: ${JWT_SECRET}
 
 management:
+  health:
+    mongo:
+      enabled: false
+    kafka:
+      enabled: false
   endpoints:
     web:
       exposure:

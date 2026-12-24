@@ -21,6 +21,11 @@ jwt:
   expiration-ms: 3600000
 
 management:
+  health:
+    mongo:
+      enabled: false
+    kafka:
+      enabled: false
   endpoints:
     web:
       exposure:
