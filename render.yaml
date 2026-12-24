@@ -4,7 +4,6 @@ services:
     runtime: docker
     dockerContext: .
     dockerfilePath: ./config-server/Dockerfile
-    healthCheckPath: /user-service/default
 
   - type: web
     name: logistics-user
