@@ -67,7 +67,7 @@ services:
       - key: CONFIG_SERVER_IMPORT
         value: configserver:http://logistics-config:8888
       - key: WAREHOUSE_SERVICE_URL
-        value: http://logistics-warehouse:8083
+        value: https://logistic-warehouse.onrender.com
 
   - type: web
     name: logistics-frontend

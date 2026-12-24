@@ -25,7 +25,7 @@ public class WarehouseCommunication {
     private final String baseUrl;
 
     public WarehouseCommunication(RestTemplate restTemplate, HttpServletRequest httpServletRequest,
-                                  @Value("${warehouse.service.url:http://localhost:8083}") String baseUrl){
+                                  @Value("${warehouse.service.url:${WAREHOUSE_SERVICE_URL:http://localhost:8083}}") String baseUrl){
         this.restTemplate=restTemplate;
         this.httpServletRequest=httpServletRequest;
         this.baseUrl = baseUrl.replaceAll("/$", "") + "/warehouses/";

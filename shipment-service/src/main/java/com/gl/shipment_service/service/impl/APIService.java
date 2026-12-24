@@ -18,7 +18,7 @@ public class APIService {
 
     private final String baseUrl;
 
-    APIService(RestTemplate restTemplate, @Value("${warehouse.service.url:http://localhost:8083}") String baseUrl){
+    APIService(RestTemplate restTemplate, @Value("${warehouse.service.url:${WAREHOUSE_SERVICE_URL:http://localhost:8083}}") String baseUrl){
         this.restTemplate=restTemplate;
         this.baseUrl=baseUrl.replaceAll("/$", "") + "/warehouses";
         this.BASE_URL=this.baseUrl;
