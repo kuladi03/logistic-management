@@ -1,0 +1,25 @@
+server:
+  port: ${SHIPMENT_SERVICE_PORT:8082}
+
+spring:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: shipment-service-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.gl.shipment_service.kafka.event"
+        spring.json.value.default.type: "com.gl.shipment_service.kafka.event.UserCreatedEvent"
+        spring.json.use.type.headers: false
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+  mongodb:
+    uri: ${MONGODB_URI}
+    representation:
+      uuid: standard
+
+jwt:
+  secret: ${JWT_SECRET}

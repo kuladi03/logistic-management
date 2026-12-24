@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: logistics-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_USER_API_URL
+        sync: false
+      - key: VITE_WAREHOUSE_API_URL
+        sync: false
+      - key: VITE_SHIPMENT_API_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+  - type: pserv
+    name: logistics-config
+    runtime: docker
+    dockerfilePath: ./config-server/Dockerfile
+
+  - type: web
+    name: logistics-user
+    runtime: docker
+    dockerfilePath: ./user-service/Dockerfile
+    envVars: &backendEnv
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: CONFIG_SERVER_IMPORT
+        value: configserver:http://logistics-config:8888
+
+  - type: web
+    name: logistics-shipment
+    runtime: docker
+    dockerfilePath: ./shipment-service/Dockerfile
+    envVars: *backendEnv
+
+  - type: web
+    name: logistics-warehouse
+    runtime: docker
+    dockerfilePath: ./warehouse-service/Dockerfile
+    envVars: *backendEnv

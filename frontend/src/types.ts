@@ -1,0 +1,9 @@
+export type Role = 'ADMIN' | 'CUSTOMER' | 'WAREHOUSE_PARTNER'
+export type User = { id: string; fullName: string; email: string; phone?: string; role: Role; createdAt?: string }
+export type ShipmentStatus = 'CREATED' | 'PICKUP_SCHEDULED' | 'PICKED_UP' | 'AT_WAREHOUSE' | 'DISPATCHED' | 'IN_TRANSIT' | 'OUT_FOR_DELIVERY' | 'DELIVERED' | 'DELIVERY_FAILED' | 'CANCELLED' | 'RETURNED'
+export type Address = { address?: string; city?: string; state?: string; postal_Code?: string }
+export type Warehouse = { id: string; name: string; address: Address; managerId?: string; status: 'ACTIVE' | 'INACTIVE' | 'MAINTENANCE' | 'FULL'; maxPackageCapacity: number; occupiedPackageCount: number; maxWeightCapacity: number; occupiedWeight: number }
+export type Receiver = { fullName: string; address: string; city: string; state: string; country: string; postalCode: number }
+export type TrackingEntry = { status: string; location?: string; description?: string; timeStamp?: string }
+export type Shipment = { id: string; trackingId: string; userId: string; originWarehouseId: string; receiver: Receiver; weight: number; status: ShipmentStatus; trackingHistory: TrackingEntry[]; createdAt?: string; updatedAt?: string }
+export type Page = 'Overview' | 'Shipments' | 'Warehouses' | 'Users' | 'My shipments'

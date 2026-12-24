@@ -1,0 +1,23 @@
+server:
+  port: ${USER_SERVICE_PORT:8081}
+
+spring:
+  web:
+    cors:
+      allowed-origin: ${FRONTEND_ORIGIN:http://localhost:5173}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+  mongodb:
+    uri: ${MONGODB_URI}
+    representation:
+      uuid: standard
+  web:
+    error:
+      include-message: always
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration-ms: 3600000

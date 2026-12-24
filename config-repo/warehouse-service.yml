@@ -1,0 +1,23 @@
+server:
+  port: ${WAREHOUSE_SERVICE_PORT:8083}
+
+spring:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: warehouse-service-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.gl.warehouse_service.kafka.event"
+        spring.json.value.default.type: "com.gl.warehouse_service.kafka.event.ShipmentCreatedEvent"
+        spring.json.use.type.headers: false
+  mongodb:
+    uri: ${MONGODB_URI}
+    representation:
+      uuid: standard
+
+jwt:
+  secret: ${JWT_SECRET}
+

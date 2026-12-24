@@ -1,0 +1,45 @@
+The `config-repo` is a folder of YAML settings that the **Config Server** serves to the backend services. It is already in this project; you don’t need to start it separately.
+
+Run from the project root, in this order:
+
+1. Start MongoDB and Kafka.
+2. Start the config server:
+   ```powershell
+   .\user-service\mvnw.cmd -f config-server\pom.xml spring-boot:run
+   ```
+3. Start user, shipment, and warehouse services in separate terminals.
+4. Start the frontend.
+
+The Config Server reads `./config-repo` by default. Its files—`user-service.yml`, `shipment-service.yml`, and `warehouse-service.yml`—provide each service’s port and shared settings like MongoDB, Kafka, and JWT. Set `MONGODB_URI` and `JWT_SECRET` in the environment before starting the services; Kafka defaults to `localhost:9092`.
+
+If a backend service can’t fetch its settings, check that the Config Server is running on port `8888` and that you launched it from the project root.
+
+
+You can run Kafka directly on Windows without Docker. You’ll need **Java 17 or newer**.
+
+1. Download and extract Kafka from the [Apache Kafka downloads page](https://kafka.apache.org/downloads/).
+2. Open PowerShell in the extracted Kafka folder.
+3. Format Kafka’s local storage once:
+
+```powershell
+.\bin\windows\kafka-storage.bat random-uuid
+```
+
+Copy the UUID it prints, then run this, replacing `PASTE-UUID-HERE`:
+
+```powershell
+.\bin\windows\kafka-storage.bat format --standalone -t VHCrUq0dTteXRz88UtgF7A -c .\config\server.properties
+```
+
+4. Start Kafka and leave that PowerShell window open:
+
+```powershell
+.\bin\windows\kafka-server-start.bat .\config\server.properties
+```
+
+Your project uses `localhost:9092` by default, so the services can connect once Kafka has started. Apache’s current quickstart requires Java 17+ and documents the same format-then-start steps for a local Kafka server. [Apache Kafka quickstart](https://kafka.apache.org/quickstart.html)
+
+
+$env:JAVA_HOME = "C:\Users\aditya.kulkarni\.jdks\corretto-27.0.1.1"
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+java -version
