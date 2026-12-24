@@ -16,5 +16,6 @@ spring:
         multiplier: 1.5
 
 server:
+  address: 0.0.0.0
   port: 10000
 
