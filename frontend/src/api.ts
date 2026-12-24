@@ -17,7 +17,19 @@ async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
   if (init.body && !(init.body instanceof FormData) && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
   const token = savedToken()
   if (token) headers.set('Authorization', `Bearer ${token}`)
-  const response = await fetch(url, { ...init, headers })
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 15_000)
+  let response: Response
+  try {
+    response = await fetch(url, { ...init, headers, signal: controller.signal })
+  } catch (error) {
+    if (controller.signal.aborted) {
+      throw new Error('The service did not respond in time. Please try again shortly.')
+    }
+    throw error
+  } finally {
+    clearTimeout(timeout)
+  }
   if (!response.ok) {
     let detail = `${response.status} ${response.statusText}`
     try { const body = await response.json(); detail = body.message || body.error || detail } catch { /* Keep the HTTP status text. */ }
